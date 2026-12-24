@@ -366,6 +366,8 @@ const runtimeVars = {
   // Refuse new attachments at 5 GB by default, well inside R2's 10 GB free
   // allowance, because R2 itself has no storage cap.
   EDGE_EVER_STORAGE_QUOTA_BYTES: envValue("STORAGE_QUOTA_BYTES") || "5000000000",
+  EDGE_EVER_ACCESS_TEAM_DOMAIN: envValue("ACCESS_TEAM_DOMAIN"),
+  EDGE_EVER_ACCESS_AUD: envValue("ACCESS_AUD"),
   EDGE_EVER_DEMO_MODE: envValue("DEMO_MODE"),
   EDGE_EVER_DEMO_RESET_CRON: envValue("DEMO_RESET_CRON"),
   EDGE_EVER_LOCAL_DEMO_SEED: envValue("LOCAL_DEMO_SEED"),

@@ -114,6 +114,8 @@ To customize an instance, add non-secret values under the Worker's **Settings â†
 | `EDGE_EVER_R2_BUCKET_NAME` | Optional explicit production R2 bucket override; upgrades otherwise reuse the live binding |
 | `EDGE_EVER_R2_PREVIEW_BUCKET_NAME` | Preview R2 bucket name |
 | `EDGE_EVER_STORAGE_QUOTA_BYTES` | Total attachment storage limit in bytes; new uploads are refused beyond it. Defaults to `5000000000` (5 GB) |
+| `EDGE_EVER_ACCESS_TEAM_DOMAIN` | Cloudflare Access team domain, such as `team.cloudflareaccess.com`. Set it together with the audience below to sign in visitors who already passed Access, without the EdgeEver password |
+| `EDGE_EVER_ACCESS_AUD` | Audience (AUD) tag of the Access application in front of EdgeEver. Everyone its policy allows is signed in as the administrator. Addresses not behind Access still ask for the password |
 | `EDGE_EVER_WORKERS_DEV` | Enable or disable the `workers.dev` route |
 | `EDGE_EVER_CUSTOM_DOMAIN` / `EDGE_EVER_ROUTE_PATTERN` | Custom routing |
 

@@ -6,6 +6,7 @@ import {
 import { zValidator } from "@hono/zod-validator";
 import type { Hono } from "hono";
 import { deleteCookie, getCookie } from "hono/cookie";
+import { getAccessUser } from "./access-login";
 import { audit, auditStatement } from "./audit";
 import {
   checkLoginRateLimit,
@@ -117,7 +118,7 @@ export const registerAuthRoutes = (
   app: Hono<AppEnv>,
   dependencies: AuthRouteDependencies,
 ) => {
-  const finishLogin = async (context: AppContext, user: UserRow, options: FinishLoginOptions) => {
+  const startSession = async (context: AppContext, user: UserRow, options: FinishLoginOptions) => {
     if (dependencies.isDemoEnvironment(context.env)) {
       // The demo keeps its own bilingual seed; a visitor's sign-in must not
       // localize the shared notebooks into that visitor's language.
@@ -146,6 +147,11 @@ export const registerAuthRoutes = (
         username: user.username,
       }),
     ]);
+    return { session, workspace };
+  };
+
+  const finishLogin = async (context: AppContext, user: UserRow, options: FinishLoginOptions) => {
+    const { session, workspace } = await startSession(context, user, options);
 
     return context.json({
       authRequired: true,
@@ -198,6 +204,22 @@ export const registerAuthRoutes = (
     }
 
     const auth = await dependencies.authenticateRequest(context, false, { allowMfaRestricted: true });
+    const accessUser = auth ? null : await getAccessUser(context);
+    if (accessUser) {
+      const { workspace } = await startSession(context, accessUser, { auditAction: "auth.access_login" });
+      return context.json({
+        authRequired: true,
+        authenticated: true,
+        demoMode: dependencies.isDemoEnvironment(context.env),
+        ...policy,
+        user: {
+          id: accessUser.id,
+          username: accessUser.username,
+          displayName: accessUser.display_name,
+          role: workspace.role,
+        },
+      });
+    }
     return context.json({
       authRequired: true,
       authenticated: Boolean(auth && auth.kind === "user"),

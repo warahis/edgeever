@@ -28,6 +28,10 @@ export type Bindings = {
   EDGE_EVER_AUTH_PASSWORD_HASH?: string;
   EDGE_EVER_AUTH_PASSWORD_FALLBACK?: string;
   EDGE_EVER_SESSION_TTL_DAYS?: string;
+  /** Cloudflare Access team domain (e.g. team.cloudflareaccess.com). With the audience below, Access signs visitors in. */
+  EDGE_EVER_ACCESS_TEAM_DOMAIN?: string;
+  /** Audience tag of the Access application in front of this instance; comma-separated for several. */
+  EDGE_EVER_ACCESS_AUD?: string;
   EDGE_EVER_AUTH_LOGIN_WINDOW_SECONDS?: string;
   EDGE_EVER_AUTH_LOGIN_USERNAME_MAX_ATTEMPTS?: string;
   EDGE_EVER_AUTH_LOGIN_USERNAME_COOLDOWN_SECONDS?: string;
