@@ -34,7 +34,7 @@ export function DatePicker({ value, onChange, label, withTime, disabled, classNa
   };
   const display = selected && withTime ? `${dayKey(selected)} ${pad(selected.getHours())}:${pad(selected.getMinutes())}` : value;
   const isQuietEmpty = quietEmpty && !value;
-  return <Popover open={open} onOpenChange={next => {
+  return <Popover modal open={open} onOpenChange={next => {
     if (next) {
       const initial = selected ?? new Date();
       if (!selected) initial.setSeconds(0, 0);
