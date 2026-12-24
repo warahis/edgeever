@@ -363,6 +363,9 @@ const runtimeVars = {
   EDGE_EVER_AUTH_LOGIN_IP_MAX_ATTEMPTS: envValue("AUTH_LOGIN_IP_MAX_ATTEMPTS"),
   EDGE_EVER_AUTH_LOGIN_IP_COOLDOWN_SECONDS: envValue("AUTH_LOGIN_IP_COOLDOWN_SECONDS"),
   EDGE_EVER_R2_BUCKET_NAME: resolvedR2BucketName,
+  // Refuse new attachments at 5 GB by default, well inside R2's 10 GB free
+  // allowance, because R2 itself has no storage cap.
+  EDGE_EVER_STORAGE_QUOTA_BYTES: envValue("STORAGE_QUOTA_BYTES") || "5000000000",
   EDGE_EVER_DEMO_MODE: envValue("DEMO_MODE"),
   EDGE_EVER_DEMO_RESET_CRON: envValue("DEMO_RESET_CRON"),
   EDGE_EVER_LOCAL_DEMO_SEED: envValue("LOCAL_DEMO_SEED"),

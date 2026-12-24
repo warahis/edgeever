@@ -72,7 +72,7 @@ if (args.includes('deployments')) {
     cwd, encoding: "utf8", env: { ...systemEnv, WRANGLER_CONFIG: config },
   });
   return {
-    run, localEnv,
+    cwd, run, localEnv,
     doctor: () => spawnSync(process.execPath, [resolve(import.meta.dir, "../scripts/cloudflare-deploy.mjs"), "doctor"], {
       cwd, encoding: "utf8", env: { ...systemEnv, WRANGLER_CONFIG: config },
     }),
@@ -200,5 +200,16 @@ test("a supplied secrets file cannot bypass default Secret preservation", () => 
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("--update-auth-secret explicitly");
     expect(f.calls().some((args) => args.includes("deploy") || args.includes("secret"))).toBe(false);
+  } finally { f.cleanup(); }
+});
+
+test("deploys a 5 GB storage limit by default and honours an explicit one", () => {
+  const f = fixture();
+  try {
+    expect(f.run().status).toBe(0);
+    expect(f.read("sent-config.toml")).toContain('EDGE_EVER_STORAGE_QUOTA_BYTES = "5000000000"');
+    writeFileSync(resolve(f.cwd, ".env.local"), `${f.read(".env.local")}\nEDGE_EVER_STORAGE_QUOTA_BYTES=1000`);
+    expect(f.run().status).toBe(0);
+    expect(f.read("sent-config.toml")).toContain('EDGE_EVER_STORAGE_QUOTA_BYTES = "1000"');
   } finally { f.cleanup(); }
 });

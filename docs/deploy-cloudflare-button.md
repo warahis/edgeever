@@ -113,6 +113,7 @@ To customize an instance, add non-secret values under the Worker's **Settings â†
 | `EDGE_EVER_D1_DATABASE_ID` | Optional UUID fallback when discovery is unavailable |
 | `EDGE_EVER_R2_BUCKET_NAME` | Optional explicit production R2 bucket override; upgrades otherwise reuse the live binding |
 | `EDGE_EVER_R2_PREVIEW_BUCKET_NAME` | Preview R2 bucket name |
+| `EDGE_EVER_STORAGE_QUOTA_BYTES` | Total attachment storage limit in bytes; new uploads are refused beyond it. Defaults to `5000000000` (5 GB) |
 | `EDGE_EVER_WORKERS_DEV` | Enable or disable the `workers.dev` route |
 | `EDGE_EVER_CUSTOM_DOMAIN` / `EDGE_EVER_ROUTE_PATTERN` | Custom routing |
 
