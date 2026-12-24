@@ -1,8 +1,9 @@
-import type { AppContext, Bindings } from "./api-context";
+import type { AppContext, AuthContext, Bindings } from "./api-context";
 import { hashPassword } from "./auth-crypto";
 import type { UserRow } from "./auth-routes";
 import { getUserTotp, isTotpEnabled } from "./auth-totp";
 import { createId, isoNow } from "./entity-utils";
+import { ensureUserWorkspace } from "./workspace-provisioning";
 
 /**
  * Optional sign-in through Cloudflare Access.
@@ -107,4 +108,27 @@ export const getAccessUser = async (context: AppContext): Promise<UserRow | null
   if (!user || user.is_disabled) return null;
   // An account with two-step verification still has to complete it.
   return isTotpEnabled(await getUserTotp(db, user.id)) ? null : user;
+};
+
+/**
+ * Authenticates a single request from its Access token, without a session.
+ * For clients such as MCP connectors, which sign in through Access on every
+ * request and never keep the session cookie.
+ */
+export const authenticateAccessRequest = async (context: AppContext): Promise<AuthContext | null> => {
+  const user = await getAccessUser(context);
+  if (!user) return null;
+  const workspace = await ensureUserWorkspace(
+    context.env.storage.db, user.id, user.username, context.req.header("accept-language"),
+  );
+  return {
+    kind: "user",
+    actorType: "user",
+    actorId: user.id,
+    username: user.username,
+    displayName: user.display_name,
+    scopes: [],
+    workspaceId: workspace.workspaceId,
+    role: workspace.role,
+  };
 };

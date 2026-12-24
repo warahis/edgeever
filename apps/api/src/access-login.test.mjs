@@ -115,4 +115,37 @@ describe("Cloudflare Access sign-in", () => {
     sqlite.exec("UPDATE users SET is_disabled = 1; INSERT INTO users (id, username, password_hash, created_at, updated_at) VALUES ('usr_2', 'other', 'x', '', '');");
     expect((await (await session(await token())).json()).authenticated).toBe(false);
   }));
+
+  const mcp = (request, headers, payload = { jsonrpc: "2.0", id: 1, method: "tools/list" }) => request("/mcp", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...headers },
+    body: JSON.stringify(payload),
+  });
+
+  it("lets an MCP client in through Access without creating a session", () => withEnv(async ({ sqlite, request }) => {
+    // Access may pass its own bearer token along; EdgeEver does not know it.
+    const headers = { "Cf-Access-Jwt-Assertion": await token(), Authorization: "Bearer access-oauth-token" };
+    const list = await mcp(request, headers);
+    expect(list.status).toBe(200);
+    expect((await list.json()).result.tools.length).toBeGreaterThan(0);
+
+    const call = await mcp(request, headers, {
+      jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "get_current_user", arguments: {} },
+    });
+    expect((await call.json()).result).toMatchObject({ isError: false });
+    expect(sqlite.query("SELECT COUNT(*) AS n FROM sessions").get().n).toBe(0);
+  }));
+
+  it("keeps MCP closed without a valid Access token or from another site", () => withEnv(async ({ request }) => {
+    expect((await mcp(request, {})).status).toBe(401);
+    expect((await mcp(request, { "Cf-Access-Jwt-Assertion": await token({ aud: ["another-app"] }) })).status).toBe(401);
+    expect((await mcp(request, {
+      "Cf-Access-Jwt-Assertion": await token(), Origin: "https://evil.example",
+    })).status).toBe(403);
+  }));
+
+  it("only opens MCP this way, not the rest of the API", () => withEnv(async ({ request }) => {
+    const headers = { "Cf-Access-Jwt-Assertion": await token() };
+    expect((await request("/api/v1/memos", { headers })).status).toBe(401);
+  }));
 });
