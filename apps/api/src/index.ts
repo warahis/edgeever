@@ -1,3 +1,4 @@
+import { authenticateAccessRequest } from "./access-login";
 import { migratePlaintextApiTokensBatch } from "./api-token-encryption";
 import { backfillMemoTitleFeed } from "./memo-title-backfill";
 import { getHealthTelemetryDescriptor } from "./instance-telemetry";
@@ -494,7 +495,8 @@ registerBackupRoutes(app, {
 });
 
 registerMcpRoutes(app, {
-  authenticateRequest: (...args) => authenticateRequest(...args),
+  authenticateRequest: async (context, touch) =>
+    await authenticateRequest(context, touch) ?? await authenticateAccessRequest(context),
   callTool: (...args) => callMcpTool(...args),
 });
 
