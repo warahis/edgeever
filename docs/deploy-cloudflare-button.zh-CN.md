@@ -113,6 +113,7 @@ EDGE_EVER_UPDATE_CHANNEL=edge
 | `EDGE_EVER_D1_DATABASE_ID` | 自动查询不可用时的可选 UUID 兜底值 |
 | `EDGE_EVER_R2_BUCKET_NAME` | 可选的生产 R2 存储桶显式覆盖；升级时默认沿用线上 binding |
 | `EDGE_EVER_R2_PREVIEW_BUCKET_NAME` | 预览环境 R2 存储桶名称 |
+| `EDGE_EVER_STORAGE_QUOTA_BYTES` | 附件总存储上限（字节），超出后拒绝新上传。默认 `5000000000`（5 GB） |
 | `EDGE_EVER_WORKERS_DEV` | 启用或禁用 `workers.dev` 路由 |
 | `EDGE_EVER_CUSTOM_DOMAIN` / `EDGE_EVER_ROUTE_PATTERN` | 自定义路由 |
 
