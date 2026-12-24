@@ -200,7 +200,7 @@ export function TableOptionPicker({
     : t("structuredTable.multiSelectSearch");
 
   return (
-    <Popover open={open} onOpenChange={setPopoverOpen}>
+    <Popover modal open={open} onOpenChange={setPopoverOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"
